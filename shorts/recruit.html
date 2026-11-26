@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Designer Recruit Short</title>
+<style>
+@font-face{font-family:P;src:url(fonts/Pretendard-Regular.otf);font-weight:400}
+@font-face{font-family:P;src:url(fonts/Pretendard-Medium.otf);font-weight:500}
+@font-face{font-family:P;src:url(fonts/Pretendard-Bold.otf);font-weight:700}
+@font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.otf);font-weight:800}
+@font-face{font-family:P;src:url(fonts/Pretendard-Black.otf);font-weight:900}
+:root{--bg:#f6efe6;--ink:#1b1714;--accent:#b8875a;--soft:#e9d9c6;--rose:#d9a99a}
+*{margin:0;padding:0;box-sizing:border-box;word-break:keep-all}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:P,sans-serif;color:var(--ink)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:260px 90px 420px;text-align:center}
+.tag{font-weight:700;font-size:44px;letter-spacing:.35em;color:var(--accent);margin-bottom:40px}
+.huge{font-weight:900;font-size:170px;line-height:1.12;letter-spacing:-.03em}
+.big{font-weight:800;font-size:112px;line-height:1.2;letter-spacing:-.03em}
+.mid{font-weight:700;font-size:60px;line-height:1.35;letter-spacing:-.02em}
+.small{font-weight:500;font-size:52px;line-height:1.5;color:#5a4f47}
+.hl{color:var(--accent)}
+.line{display:block;overflow:hidden}
+.line>span{display:inline-block}
+.card{width:100%;background:#fff;border-radius:36px;padding:38px 48px;margin:16px 0;display:flex;align-items:center;gap:32px;text-align:left;box-shadow:0 20px 50px rgba(80,50,20,.10)}
+.card .ico{flex:none;width:96px;height:96px;border-radius:28px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:46px}
+.card .t{font-weight:800;font-size:58px;letter-spacing:-.02em}
+.card .s{font-weight:500;font-size:40px;color:#7a6c60;margin-top:6px}
+.pill{display:inline-block;background:var(--ink);color:var(--bg);border-radius:100px;padding:36px 64px;font-weight:800;font-size:56px;white-space:nowrap;margin-top:60px}
+.brand{position:absolute;top:150px;left:0;right:0;text-align:center;font-weight:800;font-size:40px;letter-spacing:.3em}
+.bar{position:absolute;left:90px;right:90px;top:220px;height:6px;background:rgba(27,23,20,.1);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1" style="width:900px;height:900px;background:var(--rose)"></div>
+  <div class="blob" id="b2" style="width:800px;height:800px;background:var(--soft)"></div>
+  <div class="blob" id="b3" style="width:600px;height:600px;background:#e7c49c"></div>
+  <svg id="scissors" width="1080" height="1920" style="position:absolute;inset:0;pointer-events:none"></svg>
+  <div class="brand" id="brand"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="scenes"></div>
+</div>
+<script>
+/* ===== 여기 내용만 수정하면 됩니다 ===== */
+const CFG = {
+  salon: "SALON NAME",            // 미용실 이름
+  hookTop: ["디자이너", "선생님"],
+  hookBottom: "모십니다",
+  intro: ["함께 성장할", "디자이너를 찾아요"],
+  perks: [                         // 근무 조건 (4개 권장)
+    ["%", "업계 최고 수준 인센티브", "능력만큼 확실하게"],
+    ["5", "주 5일 · 휴무 보장", "워라밸 지키는 근무"],
+    ["✦", "교육 · 세미나 지원", "트렌드 교육비 지원"],
+    ["♡", "고객 연결 지원", "신규 고객 배정"],
+  ],
+  where: ["📍 서울 OO구 OO동", "역에서 도보 3분"],
+  hours: "10:00 – 20:00",
+  ctaTop: "지금 바로 지원하세요",
+  contact: "DM 또는 010-0000-0000",
+  ctaSub: "프로필 링크에서 자세히 보기",
+};
+/* ===================================== */
+
+const DUR = 18; // seconds
+const S = [ // scene windows [start,end]
+  [0,3.2],[3.2,6.2],[6.2,11.6],[11.6,14.4],[14.4,18]
+];
+const el = (h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const lines = (arr,cls)=>arr.map(l=>`<span class="line ${cls}"><span>${l}</span></span>`).join('');
+const sc = document.getElementById('scenes');
+const scenes = [
+  el(`<div class="scene"><div class="tag">WE'RE HIRING</div>
+     <div class="huge">${lines(CFG.hookTop)}${lines([`<span class="hl">${CFG.hookBottom}</span>`])}</div></div>`),
+  el(`<div class="scene"><div class="tag">${CFG.salon}</div><div class="big">${lines(CFG.intro)}</div>
+     <div class="small" style="margin-top:50px">${lines(["경력 디자이너 · 신입 모두 환영"])}</div></div>`),
+  el(`<div class="scene" style="padding-left:70px;padding-right:70px"><div class="tag">BENEFITS</div>
+     ${CFG.perks.map(p=>`<div class="card"><div class="ico">${p[0]}</div><div><div class="t">${p[1]}</div><div class="s">${p[2]}</div></div></div>`).join('')}</div>`),
+  el(`<div class="scene"><div class="tag">LOCATION</div><div class="big" style="font-size:92px">${lines([CFG.where[0]])}</div>
+     <div class="small" style="margin-top:30px">${lines([CFG.where[1], "근무시간 "+CFG.hours])}</div></div>`),
+  el(`<div class="scene"><div class="tag">JOIN US</div><div class="big">${lines([CFG.ctaTop])}</div>
+     <div class="pill">${CFG.contact}</div><div class="small" style="margin-top:40px">${lines([CFG.ctaSub])}</div></div>`),
+];
+scenes.forEach(s=>sc.appendChild(s));
+document.getElementById('brand').textContent = CFG.salon;
+
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const easeOut=x=>1-Math.pow(1-clamp(x),3);
+const easeIO=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const backOut=x=>{x=clamp(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+
+// scissors path (simple line-art)
+const svg=document.getElementById('scissors');
+svg.innerHTML=`<g id="sc" stroke="#1b1714" stroke-width="10" fill="none" stroke-linecap="round">
+ <g id="bladeA"><circle cx="-70" cy="120" r="48"/><path d="M-40 82 L40 -230"/></g>
+ <g id="bladeB"><circle cx="70" cy="120" r="48"/><path d="M40 82 L-40 -230"/></g>
+ <circle cx="0" cy="0" r="9" fill="#1b1714"/></g>
+ <path id="cut" d="M90 1560 L990 1560" stroke="#b8875a" stroke-width="6" stroke-dasharray="24 18" fill="none"/>`;
+
+function render(t){
+  // background blobs
+  const b=[['b1',-150,-100,.21,1],['b2',500,900,.17,2],['b3',100,1300,.13,3]];
+  b.forEach(([id,x,y,f,p])=>{document.getElementById(id).style.transform=
+    `translate(${x+Math.sin(t*f*2+p)*120}px,${y+Math.cos(t*f*2.3+p)*140}px)`});
+  document.getElementById('prog').style.width=(t/DUR*100)+'%';
+  document.getElementById('brand').style.opacity=easeOut((t-.3)/.6);
+
+  // scissors: snip in scene 0, then fade
+  const g=svg.querySelector('#sc');
+  const snip=Math.abs(Math.sin(t*9))*28;
+  svg.querySelector('#bladeA').setAttribute('transform',`rotate(${-snip})`);
+  svg.querySelector('#bladeB').setAttribute('transform',`rotate(${snip})`);
+  const sx=90+easeIO(t/3)*900;
+  const sOp=t<3?1:clamp(1-(t-3)/.3);
+  g.setAttribute('transform',`translate(${sx},1560) rotate(90) scale(.85)`);
+  g.style.opacity=sOp;
+  const cut=svg.querySelector('#cut');
+  cut.style.opacity=sOp; cut.setAttribute('d',`M90 1560 L${sx} 1560`);
+
+  scenes.forEach((s,i)=>{
+    const [a,e]=S[i]; const local=t-a; const out=e-t;
+    const vis=t>=a-0.01 && t<e+0.01 || (i===scenes.length-1 && t>=a);
+    s.style.display=vis?'flex':'none'; if(!vis) return;
+    const exit = i===scenes.length-1?0:clamp(1-out/.35);
+    s.style.opacity=1-exit;
+    s.style.transform=`translateY(${-exit*80}px)`;
+    s.querySelectorAll('.tag').forEach(n=>{n.style.opacity=easeOut(local/.4);n.style.letterSpacing=(0.6-0.25*easeOut(local/.6))+'em'});
+    s.querySelectorAll('.line>span').forEach((n,k)=>{const p=easeOut((local-.12-k*.14)/.55);
+      n.style.transform=`translateY(${(1-p)*110}%)`;n.style.opacity=p});
+    s.querySelectorAll('.card').forEach((n,k)=>{const p=backOut((local-.3-k*.45)/.6);
+      n.style.transform=`translateX(${(1-p)*-700}px)`;n.style.opacity=clamp(p*1.5)});
+    s.querySelectorAll('.pill').forEach(n=>{const p=backOut((local-.5)/.6);
+      const pulse=local>1.3?1+Math.sin((local-1.3)*5)*.03:1;
+      n.style.transform=`scale(${p*pulse})`;n.style.opacity=clamp(p)});
+    if(i===0){ s.querySelector('.huge').style.transform=`scale(${1.08-0.08*easeOut(local/2.5)})` }
+  });
+}
+window.render=render; window.DUR=DUR;
+render(new URLSearchParams(location.search).has('t')?+new URLSearchParams(location.search).get('t'):0);
+// live preview when opened in a browser
+if(!navigator.webdriver){let st=performance.now();(function loop(){render(((performance.now()-st)/1000)%DUR);requestAnimationFrame(loop)})()}
+</script>
+</body>
+</html>
